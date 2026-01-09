@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Golf Guide | Canebrake CC</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --deep-green: #1e4d3a;
+            --forest: #2d6a4f;
+            --gold: #b8860b;
+            --cream: #faf8f5;
+            --sand: #e9e4db;
+            --charcoal: #2c2c2c;
+            --danger: #c94a4a;
+            --water: #3d85c6;
+            --bamboo: #6b8e23;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background: var(--cream);
+            color: var(--charcoal);
+            line-height: 1.6;
+        }
+
+        .hero {
+            background: linear-gradient(135deg, var(--deep-green) 0%, var(--forest) 100%);
+            color: var(--cream);
+            padding: 50px 20px;
+            text-align: center;
+        }
+
+        .badge {
+            display: inline-block;
+            border: 1px solid var(--gold);
+            padding: 6px 20px;
+            font-size: 10px;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            color: var(--gold);
+            margin-bottom: 15px;
+        }
+
+        h1 {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: clamp(2rem, 6vw, 3.5rem);
+            font-weight: 400;
+            letter-spacing: 2px;
+            margin-bottom: 8px;
+        }
+
+        .subtitle {
+            font-size: 12px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.6;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .stat-value {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.6rem;
+            font-weight: 600;
+            color: var(--gold);
+        }
+
+        .stat-label {
+            font-size: 9px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            opacity: 0.5;
+        }
+
+        .tabs {
+            display: flex;
+            justify-content: center;
+            background: var(--charcoal);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .tab {
+            padding: 15px 30px;
+            background: none;
+            border: none;
+            color: rgba(255,255,255,0.6);
+            font-family: 'Montserrat', sans-serif;
+            font-size: 11px;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: all 0.3s;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab:hover { color: var(--cream); }
+        .tab.active { color: var(--gold); border-bottom-color: var(--gold); }
+
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 30px 20px; }
+
+        .club-card {
+            background: white;
+            border-radius: 10px;
+            padding: 16px 20px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+            transition: transform 0.2s;
+        }
+
+        .club-card:hover { transform: translateX(5px); }
+
+        .club-name {
+            font-family: 'Cormorant Garamond', serif;
+            font-size: 1.1rem;
+            font-weight: 500;
+            min-width: 120px;
+        }
+
+        .club-bar { flex: 1; height: 6px; background: var(--sand); border-radius: 3px; overflow: hidden; }
+        .club-fill { height: 100%; background: linear-gradient(90deg, var(--forest), var(--gold)); border-radius: 3px; }
+
+        .club-yards { font-size: 1.2rem; font-weight: 600; color: var(--deep-green); min-width: 60px; text-align: right; }
+        .club-yards span { font-size: 0.7rem; color: #999; }
+
+        .category-label { font-size: 10px; letter-spacing: 2px; text-transform: uppercase; color: var(--gold); margin: 25px 0 12px; padding-left: 5px; }
+
+        .finder { background: var(--deep-green); border-radius: 12px; padding: 25px; margin-top: 30px; color: var(--cream); }
+        .finder h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--gold); margin-bottom: 15px; }
+        .finder-row { display: flex; gap: 15px; align-items: center; flex-wrap: wrap; }
+        .finder input { background: rgba(255,255,255,0.1); border: 1px solid rgba(184,134,11,0.3); border-radius: 8px; padding: 12px 16px; font-size: 1.1rem; color: var(--cream); width: 100px; font-family: 'Montserrat', sans-serif; }
+        .finder input:focus { outline: none; border-color: var(--gold); }
+        .finder-result { background: rgba(0,0,0,0.2); padding: 12px 20px; border-radius: 8px; font-size: 1rem; }
+        .finder-result strong { color: var(--gold); }
+
+        .hole-nav { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-bottom: 20px; }
+
+        .hole-btn {
+            width: 38px; height: 38px; border-radius: 50%; border: 2px solid var(--sand);
+            background: white; font-size: 13px; font-weight: 600; cursor: pointer;
+            transition: all 0.2s; color: var(--charcoal);
+        }
+        .hole-btn:hover { border-color: var(--gold); }
+        .hole-btn.active { background: var(--deep-green); border-color: var(--deep-green); color: white; }
+        .hole-btn.par3 { border-color: var(--water); }
+        .hole-btn.par5 { border-color: var(--gold); }
+
+        .hole-detail { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.08); }
+
+        .hole-header {
+            background: linear-gradient(135deg, var(--deep-green), var(--forest));
+            color: var(--cream); padding: 25px;
+            display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px;
+        }
+
+        .hole-num { font-family: 'Cormorant Garamond', serif; font-size: 3rem; font-weight: 600; color: var(--gold); line-height: 1; }
+        .hole-meta { text-align: center; flex: 1; }
+        .hole-name { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; }
+        .hole-tags { display: flex; gap: 8px; justify-content: center; margin-top: 8px; flex-wrap: wrap; }
+        .tag { padding: 3px 10px; border-radius: 10px; font-size: 9px; letter-spacing: 1px; text-transform: uppercase; }
+        .tag-par { background: rgba(184,134,11,0.3); }
+        .tag-hdcp { background: rgba(255,255,255,0.15); }
+        .tag-water { background: rgba(61,133,198,0.3); }
+        .tag-dogleg { background: rgba(201,74,74,0.3); }
+        .tag-elevation { background: rgba(107,142,35,0.3); }
+
+        .hole-yards { text-align: right; }
+        .yards-value { font-family: 'Cormorant Garamond', serif; font-size: 2.5rem; font-weight: 600; color: var(--gold); line-height: 1; }
+        .yards-label { font-size: 10px; opacity: 0.6; }
+
+        .hole-body { padding: 25px; }
+
+        .strategy-block { background: var(--sand); border-radius: 10px; padding: 20px; margin-bottom: 15px; }
+        .strategy-block h4 { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; color: var(--deep-green); margin-bottom: 10px; }
+        .strategy-block p { font-size: 14px; color: #555; }
+
+        .club-rec { background: var(--deep-green); color: var(--cream); padding: 15px 20px; border-radius: 8px; margin-top: 12px; display: flex; align-items: center; gap: 12px; }
+        .club-rec-name { font-family: 'Cormorant Garamond', serif; font-size: 1.2rem; color: var(--gold); }
+        .club-rec-note { font-size: 12px; opacity: 0.7; }
+
+        .danger-box { background: rgba(201,74,74,0.1); border-left: 3px solid var(--danger); padding: 15px; border-radius: 0 8px 8px 0; font-size: 13px; color: #666; }
+        .danger-box strong { color: var(--danger); font-size: 10px; letter-spacing: 1px; text-transform: uppercase; }
+
+        .green-section { display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+        .green-diagram { flex: 0 0 180px; text-align: center; }
+        .green-diagram svg { width: 180px; height: 140px; }
+        .green-info { flex: 1; min-width: 200px; }
+        .green-label { font-size: 9px; letter-spacing: 1px; text-transform: uppercase; color: #999; margin-top: 5px; }
+
+        .puttview-link { display: inline-block; margin-top: 10px; padding: 8px 15px; background: var(--gold); color: white; text-decoration: none; border-radius: 5px; font-size: 11px; letter-spacing: 1px; transition: background 0.2s; }
+        .puttview-link:hover { background: #9a7209; }
+
+        .tee-select { display: flex; justify-content: center; gap: 10px; margin-bottom: 20px; flex-wrap: wrap; }
+        .tee-opt { padding: 8px 16px; border-radius: 20px; border: none; font-size: 11px; font-weight: 600; cursor: pointer; transition: all 0.2s; font-family: 'Montserrat', sans-serif; }
+        .tee-opt.gold { background: var(--gold); color: white; }
+        .tee-opt.blue { background: #3d85c6; color: white; }
+        .tee-opt.white { background: white; color: #333; border: 1px solid #ddd; }
+        .tee-opt.green { background: var(--bamboo); color: white; }
+        .tee-opt.red { background: var(--danger); color: white; }
+        .tee-opt.active { box-shadow: 0 0 0 3px var(--deep-green); }
+
+        .pro-maps-cta { background: linear-gradient(135deg, #2c2c2c, #444); border-radius: 12px; padding: 25px; margin-top: 25px; color: var(--cream); text-align: center; }
+        .pro-maps-cta h3 { font-family: 'Cormorant Garamond', serif; font-size: 1.3rem; color: var(--gold); margin-bottom: 10px; }
+        .pro-maps-cta p { font-size: 13px; opacity: 0.8; margin-bottom: 15px; }
+        .pro-maps-cta a { display: inline-block; padding: 12px 25px; background: var(--gold); color: white; text-decoration: none; border-radius: 25px; font-size: 12px; font-weight: 600; letter-spacing: 1px; transition: transform 0.2s, background 0.2s; }
+        .pro-maps-cta a:hover { background: #9a7209; transform: scale(1.05); }
+
+        footer { background: var(--deep-green); color: var(--cream); text-align: center; padding: 30px 20px; margin-top: 40px; }
+        footer a { color: var(--gold); text-decoration: none; }
+        .footer-sm { font-size: 11px; opacity: 0.5; margin-top: 10px; }
+
+        @media (max-width: 600px) {
+            .hole-header { flex-direction: column; text-align: center; }
+            .hole-yards { text-align: center; }
+            .club-name { min-width: 90px; font-size: 1rem; }
+            .green-section { flex-direction: column; align-items: center; }
+            .green-diagram { flex: 0 0 auto; }
+        }
+    </style>
+</head>
+<body>
+    <header class="hero">
+        <div class="badge">◆ Est. 1998 • Jerry Pate Design ◆</div>
+        <h1>Canebrake Country Club</h1>
+        <p class="subtitle">Personal Yardages & Course Strategy</p>
+        <div class="stats">
+            <div><div class="stat-value">7,003</div><div class="stat-label">Yards</div></div>
+            <div><div class="stat-value">71</div><div class="stat-label">Par</div></div>
+            <div><div class="stat-value">73.6</div><div class="stat-label">Rating</div></div>
+            <div><div class="stat-value">137</div><div class="stat-label">Slope</div></div>
+        </div>
+    </header>
+
+    <nav class="tabs">
+        <button class="tab active" data-tab="clubs">My Clubs</button>
+        <button class="tab" data-tab="course">Course Strategy</button>
+    </nav>
+
+    <div id="clubs" class="tab-content active">
+        <div class="container">
+            <div class="category-label">Woods & Hybrid</div>
+            <div id="woods"></div>
+            <div class="category-label">Irons</div>
+            <div id="irons"></div>
+            <div class="category-label">Wedges</div>
+            <div id="wedges"></div>
+            <div class="finder">
+                <h3>⛳ Quick Club Finder</h3>
+                <div class="finder-row">
+                    <span>Distance:</span>
+                    <input type="number" id="findYards" placeholder="yds" min="0" max="300">
+                    <div class="finder-result" id="findResult">Enter yardage</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="course" class="tab-content">
+        <div class="container">
+            <div class="tee-select">
+                <button class="tee-opt gold active" data-tee="gold">Gold</button>
+                <button class="tee-opt blue" data-tee="blue">Blue</button>
+                <button class="tee-opt white" data-tee="white">White</button>
+                <button class="tee-opt green" data-tee="green">Green</button>
+                <button class="tee-opt red" data-tee="red">Red</button>
+            </div>
+            <div class="hole-nav" id="holeNav"></div>
+            <div id="holeDetail"></div>
+            <div class="pro-maps-cta">
+                <h3>📖 Want Pro-Level Green Maps?</h3>
+                <p>Get detailed thermal contours, slope percentages & putt break arrows for every green</p>
+                <a href="https://puttviewbooks.com/products/canebrake-country-club" target="_blank">Get PuttView Book — $29 →</a>
+            </div>
+        </div>
+    </div>
+
+    <footer>
+        <a href="https://canebrakecountryclub.com/" target="_blank">Visit Canebrake Country Club →</a>
+        <p class="footer-sm">Ranked #3 in Mississippi • Home of William Carey University Golf</p>
+    </footer>
+
+    <script>
+        const clubs = [
+            { name: 'Driver', yards: 265, cat: 'woods' },
+            { name: '3 Wood', yards: 235, cat: 'woods' },
+            { name: 'Hybrid', yards: 220, cat: 'woods' },
+            { name: '4 Iron', yards: 200, cat: 'irons' },
+            { name: '5 Iron', yards: 180, cat: 'irons' },
+            { name: '6 Iron', yards: 165, cat: 'irons' },
+            { name: '7 Iron', yards: 155, cat: 'irons' },
+            { name: '8 Iron', yards: 145, cat: 'irons' },
+            { name: '9 Iron', yards: 135, cat: 'irons' },
+            { name: 'PW', yards: 125, cat: 'wedges' },
+            { name: '52°', yards: 115, cat: 'wedges' },
+            { name: 'SW', yards: 90, cat: 'wedges' },
+            { name: 'LW', yards: 65, cat: 'wedges' }
+        ];
+
+        const greens = {
+            1: { shape: 'wide', slopes: [{a:180,s:2,x:50,y:40},{a:200,s:1,x:30,y:60}], note: 'Wide but shallow. Slopes front-right. Downhill approach adds speed.' },
+            2: { shape: 'large', slopes: [{a:135,s:2,x:60,y:50},{a:180,s:1,x:40,y:70}], note: 'Large with back-to-front slope. Water right is intimidating but rarely in play.' },
+            3: { shape: 'wide', slopes: [{a:180,s:2,x:50,y:45},{a:160,s:1,x:70,y:55}], note: 'Wider than deep. Strong front slope—distance control is key.' },
+            4: { shape: 'round', slopes: [{a:200,s:2,x:50,y:50},{a:180,s:1,x:50,y:30}], note: 'Subtle breaks with trademark grass mounds in bunkers. Aim center.' },
+            5: { shape: 'large', slopes: [{a:170,s:2,x:50,y:50},{a:190,s:1,x:30,y:60}], note: 'Receptive to long approaches. Gentle back-to-front. Eagle opportunity.' },
+            6: { shape: 'round', slopes: [{a:180,s:1,x:50,y:50}], note: 'Fairly flat and forgiving. One of the easier reads on the course.' },
+            7: { shape: 'deep', slopes: [{a:180,s:2,x:50,y:35},{a:180,s:2,x:50,y:65}], note: 'Deep green, two-tiered. Strong back-to-front. Long is better than short.' },
+            8: { shape: 'small', slopes: [{a:190,s:2,x:50,y:50}], note: 'Small target. Slopes back-left to front-right. Precision rewarded.' },
+            9: { shape: 'round', slopes: [{a:160,s:2,x:40,y:50},{a:200,s:1,x:60,y:50}], note: 'Well-protected by bunkers. Breaks toward center from edges.' },
+            10: { shape: 'medium', slopes: [{a:180,s:1,x:50,y:40},{a:170,s:1,x:50,y:70}], note: 'Subtle breaks—read grain carefully. Champion Dwarf runs true.' },
+            11: { shape: 'elevated', slopes: [{a:180,s:2,x:50,y:50},{a:160,s:1,x:30,y:40}], note: 'Elevated, firm and fast. Rejects weak shots. Control your spin.' },
+            12: { shape: 'round', slopes: [{a:180,s:2,x:50,y:50}], note: 'Bunkers front and back. Middle is always safe. Beautiful lake views.' },
+            13: { shape: 'large', slopes: [{a:170,s:1,x:40,y:50},{a:190,s:1,x:60,y:50}], note: 'Large and accepting after long approach. Gentle, readable slopes.' },
+            14: { shape: 'round', slopes: [{a:180,s:1,x:50,y:50}], note: 'Flat and fair. Easiest green on the back nine. Make your birdie.' },
+            15: { shape: 'elevated', slopes: [{a:180,s:2,x:50,y:40},{a:200,s:2,x:50,y:70}], note: 'Elevated and exposed to wind. Underclubbing is common. Two-putt is good.' },
+            16: { shape: 'large', slopes: [{a:180,s:2,x:50,y:50},{a:150,s:1,x:30,y:40}], note: 'Large but demanding 243-yard tee shot. Center is smart. Signature hole.' },
+            17: { shape: 'tiered', slopes: [{a:180,s:3,x:50,y:35},{a:180,s:2,x:50,y:70}], note: 'Two distinct tiers. MUST be on correct level or face long lag putt.' },
+            18: { shape: 'sloped', slopes: [{a:180,s:3,x:50,y:50},{a:200,s:2,x:30,y:60}], note: 'Strong back-to-front with water left. Three-putt zone. Spectacular finish.' }
+        };
+
+        function createGreenSVG(holeNum) {
+            const g = greens[holeNum];
+            const shapes = {
+                wide: '<ellipse cx="90" cy="70" rx="75" ry="45" fill="#2d6a4f" stroke="#1a3d2e" stroke-width="2"/>',
+                large: '<ellipse cx="90" cy="70" rx="70" ry="55" fill="#2d6a4f" stroke="#1a3d2e" stroke-width="2"/>',
+                round: '<ellipse cx="90" cy="70" rx="55" ry="50" fill="#2d6a4f" stroke="#1a3d2e" stroke-width="2"/>',
+                small: '<ellipse cx="90" cy="70" rx="45" ry="40" fill="#2d6a4f" stroke="#1a3d2e" stroke-width="2"/>',
+                deep: '<ellipse cx="90" cy="70" rx="50" ry="60" fill="#2d6a4f" stroke="#1a3d2e" stroke-width="2"/>',
+                medium: '<ellipse cx="90" cy="70" rx="60" ry="50" fill="#2d6a4f" stroke="#1a3d2e" stroke-width="2"/>',
+                elevated: '<ellipse cx="90" cy="70" rx="55" ry="48" fill="#2d6a4f" stroke="#1a3d2e" stroke-width="3"/>',
+                tiered: '<ellipse cx="90" cy="70" rx="60" ry="55" fill="#2d6a4f" stroke="#1a3d2e" stroke-width="2"/><line x1="30" y1="70" x2="150" y2="70" stroke="#1a3d2e" stroke-width="1.5" stroke-dasharray="5,3" opacity="0.6"/>',
+                sloped: '<ellipse cx="90" cy="70" rx="65" ry="52" fill="#2d6a4f" stroke="#1a3d2e" stroke-width="2"/>'
+            };
+            let arrows = '';
+            g.slopes.forEach(s => {
+                const len = 15 + (s.s * 8);
+                const x = 90 + (s.x - 50) * 1.3;
+                const y = 70 + (s.y - 50) * 1.0;
+                const rad = s.a * Math.PI / 180;
+                const x2 = x + Math.sin(rad) * len;
+                const y2 = y + Math.cos(rad) * len;
+                const color = s.s >= 3 ? '#c94a4a' : s.s >= 2 ? '#b8860b' : '#e9e4db';
+                const width = s.s >= 2 ? 2.5 : 2;
+                arrows += `<line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="${color}" stroke-width="${width}" stroke-linecap="round"/>`;
+                const headLen = 6, headAng = 25 * Math.PI / 180;
+                const ax1 = x2 - headLen * Math.sin(rad - headAng);
+                const ay1 = y2 - headLen * Math.cos(rad - headAng);
+                const ax2 = x2 - headLen * Math.sin(rad + headAng);
+                const ay2 = y2 - headLen * Math.cos(rad + headAng);
+                arrows += `<polygon points="${x2},${y2} ${ax1},${ay1} ${ax2},${ay2}" fill="${color}"/>`;
+            });
+            const flag = '<circle cx="90" cy="70" r="3" fill="#fff" stroke="#1a3d2e" stroke-width="1"/>';
+            return `<svg viewBox="0 0 180 140" xmlns="http://www.w3.org/2000/svg">
+                <rect width="180" height="140" fill="#e9e4db" rx="8"/>
+                ${shapes[g.shape] || shapes.round}
+                ${arrows}
+                ${flag}
+                <text x="90" y="130" text-anchor="middle" font-size="8" fill="#666" font-family="Montserrat">Slope Direction</text>
+            </svg>`;
+        }
+
+        const holes = [
+            { num:1, par:4, hdcp:7, y:{gold:451,blue:404,white:315,green:305,red:257}, name:"Blind Opener", features:["elevation"], tee:"Tough start. Blind tee shot uphill—aim center. Driver is the play.", approach:"Downhill approach to large angled green. Bunker guards front right.", green:"Wide but shallow. Club up for the elevation change.", danger:"Blind landing area • Front-right bunker" },
+            { num:2, par:5, hdcp:9, y:{gold:544,blue:516,white:480,green:465,red:439}, name:"First Par 5", features:["water"], tee:"Three-shot hole for most. Driver to wide fairway, avoid left bunker.", approach:"Layup to 100 yards or challenge the green in two.", green:"Large green with water right—intimidating but rarely in play.", danger:"Fairway bunker left • Water right of green" },
+            { num:3, par:4, hdcp:1, y:{gold:428,blue:397,white:366,green:341,red:330}, name:"Number One", features:["elevation"], tee:"#1 handicap. Uphill tee shot with bunker left. Favor the right side.", approach:"Downhill to wide, shallow green. Bunkers front both sides.", green:"Wider than deep—distance control is everything.", danger:"Fairway bunker left • Greenside bunkers both sides" },
+            { num:4, par:3, hdcp:13, y:{gold:181,blue:160,white:149,green:134,red:115}, name:"Signature Par 3", features:[], tee:"Mid-iron over the cane brake. Trust your number and commit.", approach:"", green:"Large target but tricky pin positions. Aim center.", danger:"Trademark grass mounds in bunkers • Miss long is trouble" },
+            { num:5, par:5, hdcp:11, y:{gold:511,blue:488,white:446,green:436,red:420}, name:"Cane Corridor", features:["dogleg"], tee:"Gentle dogleg left through towering cane. Driver down the right.", approach:"Layup or go for it—water isn't in play here.", green:"Receptive to long approaches. Good eagle opportunity.", danger:"OB left • Thick cane both sides" },
+            { num:6, par:4, hdcp:15, y:{gold:373,blue:360,white:340,green:323,red:267}, name:"Breather", features:[], tee:"Shorter par 4. 3-wood may be smarter off the tee.", approach:"Short iron to accessible green. Attack the pin.", green:"One of the easier greens. Make birdie here.", danger:"Don't over-think it" },
+            { num:7, par:3, hdcp:5, y:{gold:202,blue:180,white:162,green:152,red:133}, name:"The Long Par 3", features:["bunkers"], tee:"Long par 3, often plays into wind. Take plenty of club.", approach:"", green:"Deep green with bunkers front. Favor the back half.", danger:"Front bunkers with grass mounds • Long is better than short" },
+            { num:8, par:4, hdcp:17, y:{gold:343,blue:326,white:311,green:293,red:261}, name:"Scoring Hole", features:[], tee:"Short and sweet. Fairway wood leaves wedge approach.", approach:"Wedge to small target. Birdie chance.", green:"Smaller green rewards precision. Go flag hunting.", danger:"Easiest hole—take advantage" },
+            { num:9, par:4, hdcp:3, y:{gold:434,blue:402,white:376,green:353,red:343}, name:"Strong Finish", features:["dogleg"], tee:"Demanding closer to front nine. Slight dogleg, favor left.", approach:"Long iron to well-protected green.", green:"Bunkers guard entry. Par is a good score.", danger:"Bunkers everywhere • Don't short-side yourself" },
+            { num:10, par:4, hdcp:16, y:{gold:411,blue:386,white:352,green:342,red:275}, name:"Back Nine Start", features:["elevation"], tee:"Pine-lined parkland begins. Driver to generous fairway.", approach:"Mid-iron approach with elevation change.", green:"Subtle breaks—read carefully.", danger:"Pine trees both sides • Deep rough" },
+            { num:11, par:4, hdcp:12, y:{gold:391,blue:380,white:352,green:326,red:292}, name:"Pine Alley", features:[], tee:"Straight shot through pines. Accuracy over power.", approach:"Mid-iron to slightly elevated green.", green:"Firm and fast. Control your spin.", danger:"Trees pinch landing area • Firm green rejects weak shots" },
+            { num:12, par:3, hdcp:10, y:{gold:195,blue:185,white:171,green:152,red:129}, name:"Lake View", features:["water"], tee:"Beautiful par 3 with water views. Don't get distracted.", approach:"", green:"Bunkers front and back. Middle is safe.", danger:"Water visible but not in play • Front bunker" },
+            { num:13, par:5, hdcp:14, y:{gold:584,blue:544,white:506,green:496,red:467}, name:"The Long One", features:["water"], tee:"Longest hole. Three shots required. Find the fairway.", approach:"Position for your favorite wedge distance.", green:"Large green accepts good approaches.", danger:"Length is the defense • Stay patient" },
+            { num:14, par:4, hdcp:18, y:{gold:376,blue:356,white:346,green:324,red:272}, name:"Birdie Time", features:[], tee:"Easiest hole on back. Fairway wood or hybrid off tee.", approach:"Short iron to receptive green.", green:"Flat and fair. Roll in the birdie.", danger:"Don't give shots back here" },
+            { num:15, par:4, hdcp:8, y:{gold:426,blue:415,white:397,green:366,red:333}, name:"The Grind Begins", features:["elevation"], tee:"Start of tough finish. Long par 4 with elevation.", approach:"Long club to elevated green. Add a club.", green:"Elevated and exposed. Wind factor.", danger:"Underclubbing is common • Bunkers guard green" },
+            { num:16, par:3, hdcp:4, y:{gold:243,blue:204,white:182,green:163,red:131}, name:"Monster Par 3", features:["water"], tee:"Longest par 3 at 243 yards. Hybrid or fairway wood.", approach:"", green:"Large green but demanding tee shot. Center is smart.", danger:"Massive carry • Signature hole • Ego killer" },
+            { num:17, par:4, hdcp:6, y:{gold:446,blue:421,white:384,green:359,red:304}, name:"Penultimate", features:["dogleg"], tee:"Slight dogleg right. Driver down left side.", approach:"Long iron to sloping green.", green:"Significant slope—be on correct tier.", danger:"Fairway narrows • Two-tiered green" },
+            { num:18, par:4, hdcp:2, y:{gold:464,blue:429,white:396,green:386,red:361}, name:"Grand Finale", features:["water","elevation"], tee:"Finishing hole up to clubhouse. Driver to wide fairway.", approach:"Uphill approach to green below clubhouse. Extra club required.", green:"Slope back to front with water. Spectacular finish.", danger:"Lake left • Uphill plays longer • Three-putt zone" }
+        ];
+
+        let currentTee = 'gold';
+        let currentHole = 1;
+
+        function getClub(yards) {
+            let best = clubs[0], minDiff = 999;
+            clubs.forEach(c => { const diff = Math.abs(c.yards - yards); if (diff < minDiff) { minDiff = diff; best = c; } });
+            const d = best.yards - yards;
+            return { name: best.name, note: d > 10 ? 'easy swing' : d < -10 ? 'firm swing' : 'stock' };
+        }
+
+        function renderClubs() {
+            const max = 265;
+            ['woods','irons','wedges'].forEach(cat => {
+                document.getElementById(cat).innerHTML = clubs.filter(c => c.cat === cat).map(c => `
+                    <div class="club-card">
+                        <div class="club-name">${c.name}</div>
+                        <div class="club-bar"><div class="club-fill" style="width:${(c.yards/max)*100}%"></div></div>
+                        <div class="club-yards">${c.yards}<span>yds</span></div>
+                    </div>
+                `).join('');
+            });
+        }
+
+        document.getElementById('findYards').addEventListener('input', function() {
+            const y = parseInt(this.value);
+            if (!y || y < 0) { document.getElementById('findResult').innerHTML = 'Enter yardage'; return; }
+            if (y > 280) { document.getElementById('findResult').innerHTML = 'Out of range! 🏌️'; return; }
+            const rec = getClub(y);
+            document.getElementById('findResult').innerHTML = `<strong>${rec.name}</strong> — ${rec.note}`;
+        });
+
+        function renderHoleNav() {
+            document.getElementById('holeNav').innerHTML = holes.map(h => {
+                const pc = h.par === 3 ? 'par3' : h.par === 5 ? 'par5' : '';
+                return `<button class="hole-btn ${pc} ${h.num === currentHole ? 'active' : ''}" data-h="${h.num}">${h.num}</button>`;
+            }).join('');
+            document.querySelectorAll('.hole-btn').forEach(b => b.onclick = () => { currentHole = +b.dataset.h; renderHoleNav(); renderHole(); });
+        }
+
+        function renderHole() {
+            const h = holes[currentHole - 1];
+            const y = h.y[currentTee];
+            const appY = h.par === 3 ? y : h.par === 4 ? Math.max(y - 250, 80) : 100;
+            const rec = getClub(appY);
+            const g = greens[h.num];
+
+            let tags = `<span class="tag tag-par">Par ${h.par}</span><span class="tag tag-hdcp">Hdcp ${h.hdcp}</span>`;
+            if (h.features.includes('water')) tags += '<span class="tag tag-water">Water</span>';
+            if (h.features.includes('dogleg')) tags += '<span class="tag tag-dogleg">Dogleg</span>';
+            if (h.features.includes('elevation')) tags += '<span class="tag tag-elevation">Elevation</span>';
+
+            document.getElementById('holeDetail').innerHTML = `
+                <div class="hole-detail">
+                    <div class="hole-header">
+                        <div class="hole-num">${h.num}</div>
+                        <div class="hole-meta"><div class="hole-name">${h.name}</div><div class="hole-tags">${tags}</div></div>
+                        <div class="hole-yards"><div class="yards-value">${y}</div><div class="yards-label">yards</div></div>
+                    </div>
+                    <div class="hole-body">
+                        <div class="strategy-block">
+                            <h4>🏌️ ${h.par === 3 ? 'Tee Shot' : 'Off the Tee'}</h4>
+                            <p>${h.tee}</p>
+                            ${h.par === 3 ? `<div class="club-rec"><span>🎯</span><div><div class="club-rec-name">${rec.name}</div><div class="club-rec-note">${rec.note} • ${y} yards</div></div></div>` : ''}
+                        </div>
+                        ${h.par !== 3 ? `<div class="strategy-block"><h4>📍 Approach</h4><p>${h.approach}</p><div class="club-rec"><span>🎯</span><div><div class="club-rec-name">${rec.name}</div><div class="club-rec-note">${rec.note} • ~${appY} yds in</div></div></div></div>` : ''}
+                        <div class="strategy-block">
+                            <h4>⛳ Green Reading</h4>
+                            <div class="green-section">
+                                <div class="green-diagram">${createGreenSVG(h.num)}<div class="green-label">General Slope Map</div></div>
+                                <div class="green-info">
+                                    <p>${g.note}</p>
+                                    <p style="margin-top:10px;font-size:12px;color:#888;"><strong style="color:#b8860b;">Gold</strong> = moderate&nbsp;&nbsp;<strong style="color:#c94a4a;">Red</strong> = steep&nbsp;&nbsp;<strong style="color:#aaa;">Tan</strong> = subtle</p>
+                                    <a href="https://puttviewbooks.com/products/canebrake-country-club" target="_blank" class="puttview-link">Get Detailed Contours →</a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="danger-box"><strong>⚠️ Danger</strong><br>${h.danger}</div>
+                    </div>
+                </div>`;
+        }
+
+        document.querySelectorAll('.tab').forEach(t => t.onclick = () => {
+            document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+            document.querySelectorAll('.tab-content').forEach(x => x.classList.remove('active'));
+            t.classList.add('active');
+            document.getElementById(t.dataset.tab).classList.add('active');
+        });
+
+        document.querySelectorAll('.tee-opt').forEach(t => t.onclick = () => {
+            document.querySelectorAll('.tee-opt').forEach(x => x.classList.remove('active'));
+            t.classList.add('active');
+            currentTee = t.dataset.tee;
+            renderHole();
+        });
+
+        renderClubs();
+        renderHoleNav();
+        renderHole();
+    </script>
+</body>
+</html>
